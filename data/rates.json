@@ -1,0 +1,7 @@
+{
+  "currency": "USD",
+  "taxes_pct": 0.11,
+  "seasonal": [
+    { "from": "06-15", "to": "09-05", "mult": 1.20 }
+  ]
+}

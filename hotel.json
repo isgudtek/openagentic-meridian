@@ -1,0 +1,22 @@
+{
+  "id": "meridian-court",
+  "id_prefix": "MC",
+  "name": "Meridian Court Hotel",
+  "tagline": "River North boutique · plug-in rates over HTTP",
+  "star_rating": 4.5,
+  "guest_rating": 9.1,
+  "review_count": 328,
+  "city": "Chicago",
+  "address": "320 North LaSalle Street",
+  "neighborhood": "River North",
+  "photos": [
+    "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=70",
+    "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=70"
+  ],
+  "amenities": ["wifi", "pool", "spa", "gym", "restaurant", "parking"],
+  "max_discount": 0.10,
+  "data_source": { "type": "static", "path": "./data/" },
+  "settings_key": "mc.oaw.settings.v1",
+  "board_key": "hotels.mc.board.v1",
+  "theme": { "primary": "#141b2e", "accent": "#f0b429", "bg": "#0b0f1a" }
+}

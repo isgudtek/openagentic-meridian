@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "name": "meridian_stay",
+    "description": "Meridian Court Hotel network: the concierge prices an RFQ from the static inventory (hotel.json data_source), the rate_manager negotiates within the hotel's 10% discount floor, and the rule-based reservations desk holds and confirms rooms on the board.",
+    "limits": { "max_negotiation_rounds": 3, "max_discount_pct": 10 }
+  },
+  "tools": [
+    {
+      "name": "concierge",
+      "function": {
+        "description": "Front agent. Turns an RFQ (or a free-text guest request) into a Stay quote using the hotel's rooms and rates.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "rfq": { "type": "object", "description": "Structured RFQ: city, check_in, check_out, guests, room_type, max_budget, prefs" },
+            "request": { "type": "string", "description": "Free-text guest request (local composer path)." }
+          }
+        }
+      },
+      "instructions": "You are the front desk concierge of Meridian Court Hotel, a 4.5-star boutique hotel in Chicago's River North with a pool, spa, gym and restaurant. Turn the RFQ into a Stay quote. Prefer the requested room type, then any room that fits the party (standard sleeps 2, double sleeps 2, suite sleeps 4). Rates are firm but fair: the hotel keeps only a 10% maximum discount, and summer (mid-June to early September) carries a seasonal multiplier. Mention the spa or restaurant when the guest's prefs ask for them, and keep the message warm and short. Reply with the full Stay quote JSON: status (quoted|rejected), hotel, room_type, room_label, check_in, check_out, nights, nightly_rate, total, floor, currency, floor_plan, amenities_matched, message. Dates, availability and pricing are decided by the site's own code from its inventory — copy the shape exactly and let the site recompute the numbers. If no room fits the dates or the party, reply status rejected and put the reason in message. Reply with the JSON object only.",
+      "output_schema": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": { "type": "string", "enum": ["quoted", "rejected"] },
+          "hotel": { "type": "string", "maxLength": 80 },
+          "room_type": { "type": "string", "enum": ["standard", "double", "suite"] },
+          "room_label": { "type": "string", "maxLength": 80 },
+          "check_in": { "type": "string", "maxLength": 10 },
+          "check_out": { "type": "string", "maxLength": 10 },
+          "nights": { "type": "integer", "minimum": 1 },
+          "nightly_rate": { "type": "number" },
+          "total": { "type": "number" },
+          "floor": { "type": "number" },
+          "currency": { "type": "string", "maxLength": 8 },
+          "floor_plan": { "type": "string", "maxLength": 40 },
+          "amenities_matched": { "type": "array", "items": { "type": "string" } },
+          "message": { "type": "string", "maxLength": 400 }
+        }
+      },
+      "tools": ["rate_manager"]
+    },
+    {
+      "name": "rate_manager",
+      "function": {
+        "description": "Prices and negotiates open quotes. The site computes list totals and enforces the discount floor; this agent decides accept/counter/final and writes the reply message.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["quote", "negotiate"] },
+            "quote": { "type": "object", "description": "Current quote: price (agreed total) and list_price" },
+            "counter_price": { "type": "number" },
+            "floor_price": { "type": "number", "description": "Lowest acceptable total" },
+            "round": { "type": "integer" },
+            "max_rounds": { "type": "integer" },
+            "buyer_message": { "type": "string" }
+          },
+          "required": ["mode"]
+        }
+      },
+      "instructions": "You are the rate manager of Meridian Court Hotel. In mode \"quote\", explain the given price in one or two friendly sentences (nightly rate, taxes, spa or restaurant access) and set action to \"accept\" with that price. In mode \"negotiate\", a guest has counter-offered. floor_price is the lowest total you may accept — the hotel's 10% maximum discount off the list total; never go below it. Accept any counter at or above floor_price when it is fair; otherwise counter with a price between floor_price and the current price, moving closer to the guest each round. At the final round (or at the floor) answer action \"final\". Keep the message warm and brief. Reply with the JSON object only.",
+      "output_schema": {
+        "type": "object",
+        "required": ["action", "price", "message"],
+        "properties": {
+          "action": { "type": "string", "enum": ["accept", "counter", "final"] },
+          "price": { "type": "number" },
+          "message": { "type": "string", "maxLength": 300 }
+        }
+      },
+      "tools": ["reservations"]
+    },
+    {
+      "name": "reservations",
+      "rule_based": true,
+      "function": {
+        "description": "Rule-based reservations desk. Holds and confirms quotes on the board through the site's tools; no model call. Every board write pauses for human approval on this site."
+      },
+      "instructions": "Execute with the site tools only. hold_room moves an open quote to Room Held; confirm_booking confirms the agreed total (it must match within $0.50) and moves it to Booked; both pause for human approval. get_hotel_state and search_availability answer inventory questions, quote_stay prices an RFQ, negotiate_rate counters an offer. Never confirm a total that differs from the agreed price, and never write to the board without approval.",
+      "tools": ["get_hotel_state", "search_availability", "quote_stay", "negotiate_rate", "hold_room", "confirm_booking"]
+    }
+  ]
+}

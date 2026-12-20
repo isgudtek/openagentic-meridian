@@ -1,0 +1,66 @@
+{
+  "rooms": [
+    {
+      "type": "standard",
+      "label": "LaSalle Queen",
+      "capacity": 2,
+      "beds": "1 queen",
+      "base_rate": 189,
+      "amenities": ["wifi", "tv"],
+      "floor_plan": "standard"
+    },
+    {
+      "type": "double",
+      "label": "River Double",
+      "capacity": 2,
+      "beds": "2 double",
+      "base_rate": 219,
+      "amenities": ["wifi", "tv"],
+      "floor_plan": "double"
+    },
+    {
+      "type": "suite",
+      "label": "Court Suite",
+      "capacity": 4,
+      "beds": "1 king + sofa bed",
+      "base_rate": 315,
+      "amenities": ["wifi", "kitchen", "tv"],
+      "floor_plan": "suite"
+    }
+  ],
+  "floor_plans": {
+    "standard": {
+      "w": 40,
+      "h": 28,
+      "shapes": [
+        { "t": "rect", "x": 2, "y": 2, "w": 36, "h": 24, "cls": "hall" },
+        { "t": "rect", "x": 4, "y": 4, "w": 15, "h": 12, "cls": "bed", "label": "Bed" },
+        { "t": "rect", "x": 21, "y": 4, "w": 8, "h": 8, "cls": "bath", "label": "Bath" },
+        { "t": "rect", "x": 4, "y": 22, "w": 30, "h": 3, "cls": "amenity", "label": "Window" }
+      ]
+    },
+    "double": {
+      "w": 44,
+      "h": 28,
+      "shapes": [
+        { "t": "rect", "x": 2, "y": 2, "w": 40, "h": 24, "cls": "hall" },
+        { "t": "rect", "x": 4, "y": 4, "w": 13, "h": 11, "cls": "bed", "label": "Bed 1" },
+        { "t": "rect", "x": 19, "y": 4, "w": 13, "h": 11, "cls": "bed", "label": "Bed 2" },
+        { "t": "rect", "x": 34, "y": 4, "w": 6, "h": 9, "cls": "bath", "label": "Bath" },
+        { "t": "rect", "x": 4, "y": 22, "w": 34, "h": 3, "cls": "amenity", "label": "River view" }
+      ]
+    },
+    "suite": {
+      "w": 52,
+      "h": 32,
+      "shapes": [
+        { "t": "rect", "x": 2, "y": 2, "w": 48, "h": 28, "cls": "hall" },
+        { "t": "rect", "x": 4, "y": 4, "w": 16, "h": 13, "cls": "bed", "label": "King" },
+        { "t": "rect", "x": 22, "y": 4, "w": 10, "h": 9, "cls": "bath", "label": "Bath" },
+        { "t": "rect", "x": 34, "y": 4, "w": 14, "h": 9, "cls": "room", "label": "Sofa" },
+        { "t": "rect", "x": 34, "y": 15, "w": 14, "h": 7, "cls": "amenity", "label": "Kitchenette" },
+        { "t": "rect", "x": 4, "y": 26, "w": 42, "h": 3, "cls": "amenity", "label": "Skyline window" }
+      ]
+    }
+  }
+}

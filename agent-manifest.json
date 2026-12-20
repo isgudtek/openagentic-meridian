@@ -1,0 +1,247 @@
+{
+  "name": "Meridian Court Hotel (overlay plug-in)",
+  "version": "1.0.0",
+  "description": "River North boutique hotel plugged into the open agentic hotel directory: publishes the same manifest, three-agent network and six hotel tools as the first-party sites, with inventory served from a static DataSource (hotel.json data_source). The visitor-facing layer is the openagentifier drop-in overlay — floating agent panel, Simple mode, BYOK/Demo providers — while the booking hub quotes, negotiates and books over window.postMessage RPC.",
+  "profile": "worldwide-agentic-web-mvp-0.2",
+  "endpoint": "https://isgudtek.github.io/openagentic-meridian/",
+  "networks": [
+    {
+      "name": "meridian_stay",
+      "description": "Quote, negotiate and book stays at Meridian Court Hotel from its static inventory.",
+      "front_man": "concierge",
+      "hocon": "meridian_stay.network.json"
+    }
+  ],
+  "default_network": "meridian_stay",
+  "capabilities": [
+    "hotel.quote",
+    "hotel.availability",
+    "hotel.booking"
+  ],
+  "catalog": {
+    "city": "Chicago",
+    "star_rating": 4.5,
+    "guest_rating": 9.1,
+    "review_count": 328,
+    "amenities": [
+      "wifi",
+      "pool",
+      "spa",
+      "gym",
+      "restaurant",
+      "parking"
+    ],
+    "room_types": [
+      "standard",
+      "double",
+      "suite"
+    ]
+  },
+  "agents": [
+    {
+      "name": "concierge",
+      "role": "RFQ or guest request -> Stay quote from the static inventory (front agent)"
+    },
+    {
+      "name": "rate_manager",
+      "role": "Counter-offers inside the 10% discount floor, max 3 rounds"
+    },
+    {
+      "name": "reservations",
+      "role": "Rule-based board operator: Room Held and Booked columns"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_hotel_state",
+      "effect": "read",
+      "requires_approval": false,
+      "rpc_callable": true,
+      "description": "Profile, rooms, rates and amenities — the grounded hotel state agents must quote from.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "search_availability",
+      "effect": "read",
+      "requires_approval": false,
+      "rpc_callable": true,
+      "description": "Rooms that fit a date range and party size, priced at list rate.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "check_in",
+          "check_out"
+        ],
+        "properties": {
+          "check_in": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "check_out": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "guests": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "room_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "quote_stay",
+      "effect": "read",
+      "requires_approval": false,
+      "rpc_callable": true,
+      "description": "Price an RFQ as a Stay quote. log:false is a comparison quote and never writes the board; log true (default) logs the RFQ as Incoming RFQ.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "rfq"
+        ],
+        "properties": {
+          "rfq": {
+            "type": "object",
+            "description": "City, check_in, check_out, guests, room_type, max_budget, prefs"
+          },
+          "log": {
+            "type": "boolean",
+            "description": "false = comparison quote, no board write"
+          },
+          "caller_agent": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "negotiate_rate",
+      "effect": "read",
+      "requires_approval": false,
+      "rpc_callable": true,
+      "description": "Non-binding counter-offer on an open quote. Never below the 10% floor; max 3 rounds.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "counter_price"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string"
+          },
+          "counter_price": {
+            "type": "number",
+            "minimum": 1
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "hold_room",
+      "effect": "write",
+      "requires_approval": true,
+      "rpc_callable": true,
+      "description": "Move an open quote to Room Held on the reservation board. Pauses for approval.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "quote_id"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "confirm_booking",
+      "effect": "irreversible",
+      "requires_approval": true,
+      "rpc_callable": true,
+      "description": "Confirm a stay at the agreed total (must match within $0.50) and move it to Booked. Irreversible; pauses for approval.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "price"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "Agreed total, taxes included"
+          },
+          "guest_ref": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "rpc": {
+    "transport": "window.postMessage",
+    "request": "OAW_RPC_REQUEST",
+    "response": "OAW_RPC_RESPONSE",
+    "event": "OAW_RPC_EVENT",
+    "methods": [
+      "ping",
+      "manifest",
+      "getState",
+      "run",
+      "callTool"
+    ],
+    "trusted_origins": [
+      "https://isgudtek.github.io",
+      "http://localhost:62260"
+    ],
+    "consent": "Origins not listed in trusted_origins are asked once per session. Every write still pauses for approval on this site."
+  },
+  "window_api": "window.OpenAgenticWeb",
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "llm": {
+    "providers": [
+      {
+        "id": "otari",
+        "label": "Mozilla Otari Gateway (BYOK)",
+        "base_url": "https://api.otari.ai/api/v1",
+        "eu_base_url": "https://eu.api.otari.ai/api/v1",
+        "model_format": "provider:model"
+      },
+      {
+        "id": "nano",
+        "label": "Gemini Nano (Chrome Prompt API)",
+        "fallback": "Gemini Nano (Local Sim), labeled simulated"
+      },
+      {
+        "id": "hybrid",
+        "label": "Hybrid Auto: Nano local, Otari cloud fallback"
+      },
+      {
+        "id": "demo",
+        "label": "Demo Mode (deterministic, no key)"
+      }
+    ],
+    "note": "Visitors choose the provider. Keys stay in the visitor's browser on this origin."
+  },
+  "peer_policy": {
+    "mode": "open",
+    "outbound": "none — this hotel only answers inbound postMessage RPC",
+    "inbound": "postMessage RPC with origin checks; quote_stay/negotiate_rate are reads, hold_room and confirm_booking pause for approval"
+  }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Court Hotel — River North boutique</title>
+  <meta name="description" content="Meridian Court Hotel: a plug-in hotel for the open agentic directory, carrying the openagentifier drop-in agent panel. Quote, negotiate and book River North stays over window.postMessage RPC.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+  <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141b2e'/%3E%3Cpath d='M6 24V10l10-4 10 4v14' fill='none' stroke='%23f0b429' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='15' r='3' fill='%23f0b429'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="shared/oaw-ui.css">
+  <link rel="stylesheet" href="oaw-overlay.css">
+  <link rel="stylesheet" href="hotel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1 id="hotelName">Meridian Court Hotel</h1>
+        <p id="hotelTag" class="sub">River North boutique · plug-in rates over HTTP</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="oaw-btn ghost" href="agent-manifest.json">manifest</a>
+      <span class="oaw-muted small">Agents panel → bottom right</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="main">
+      <section class="hero" aria-label="Hotel overview">
+        <div id="photos" class="photos"></div>
+        <div class="heroinfo">
+          <p id="hotelWhere" class="where"></p>
+          <div id="rating" class="rating"></div>
+          <div id="amenities" class="amenities" aria-label="Amenities"></div>
+          <p id="dsource" class="dsource oaw-muted small"></p>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Rooms and floor plans">
+        <h2 class="ph">Rooms &amp; floor plans</h2>
+        <div id="roomChips" class="chips" aria-label="Room types"></div>
+        <div class="planwrap">
+          <svg id="floorplan" class="floorplan" role="img" aria-label="Floor plan"></svg>
+          <div id="planMeta" class="planmeta"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Concierge quote">
+        <h2 class="ph">Ask the concierge</h2>
+        <p class="oaw-muted">
+          Open the <strong>Agents</strong> panel bottom-right and ask for rates — dates, guests and
+          room type, e.g. <em>2 guests, 2027-07-10 to 2027-07-12, standard room in Chicago</em>.
+          Quotes land here and on the board. The booking hub reaches the same concierge over RPC.
+        </p>
+        <div id="quote" class="quote" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-label="Reservation board">
+        <h2 class="ph">Reservation board</h2>
+        <div class="board">
+          <div class="col" data-col="Incoming RFQ"><h3>Incoming RFQ <span class="count">0</span></h3><ul class="cards"></ul></div>
+          <div class="col" data-col="Room Held"><h3>Room Held <span class="count">0</span></h3><ul class="cards"></ul></div>
+          <div class="col" data-col="Booked"><h3>Booked <span class="count">0</span></h3><ul class="cards"></ul></div>
+        </div>
+        <p class="oaw-muted small">Holds and confirmations pause for your approval, including requests that arrive from the booking hub on another origin.</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
